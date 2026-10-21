@@ -2,6 +2,7 @@
 
 import { FileText, LoaderCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import type { PDFDocumentLoadingTask, RenderTask } from "pdfjs-dist";
 
 interface PdfPageThumbnailProps {
   previewUrl: string;
@@ -16,16 +17,28 @@ export function PdfPageThumbnail({ previewUrl, pageIndex, maxWidth = 150, maxHei
 
   useEffect(() => {
     let cancelled = false;
-    let cleanup: (() => Promise<void>) | undefined;
+    let loadingTask: PDFDocumentLoadingTask | undefined;
+    let renderTask: RenderTask | undefined;
+
+    if (canvasRef.current) {
+      canvasRef.current.width = 0;
+      canvasRef.current.height = 0;
+    }
 
     async function renderPage() {
       try {
         const pdfjs = await import("pdfjs-dist");
+        if (cancelled) return;
+
+        setStatus("loading");
         pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
-        const loadingTask = pdfjs.getDocument({ url: previewUrl });
-        cleanup = () => loadingTask.destroy();
+        loadingTask = pdfjs.getDocument({ url: previewUrl });
         const document = await loadingTask.promise;
+        if (cancelled) return;
+
         const page = await document.getPage(pageIndex + 1);
+        if (cancelled) return;
+
         const baseViewport = page.getViewport({ scale: 1 });
         const scale = Math.min(maxWidth / baseViewport.width, maxHeight / baseViewport.height);
         const viewport = page.getViewport({ scale });
@@ -34,7 +47,8 @@ export function PdfPageThumbnail({ previewUrl, pageIndex, maxWidth = 150, maxHei
 
         canvas.width = viewport.width;
         canvas.height = viewport.height;
-        await page.render({ canvas, viewport }).promise;
+        renderTask = page.render({ canvas, viewport });
+        await renderTask.promise;
         if (!cancelled) setStatus("ready");
       } catch {
         if (!cancelled) setStatus("error");
@@ -44,7 +58,8 @@ export function PdfPageThumbnail({ previewUrl, pageIndex, maxWidth = 150, maxHei
     void renderPage();
     return () => {
       cancelled = true;
-      void cleanup?.();
+      renderTask?.cancel();
+      void loadingTask?.destroy().catch(() => undefined);
     };
   }, [maxHeight, maxWidth, pageIndex, previewUrl]);
 

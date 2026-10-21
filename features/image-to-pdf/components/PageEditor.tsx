@@ -1,7 +1,7 @@
 "use client";
 
 import { closestCenter, DndContext, PointerSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
-import { rectSwappingStrategy, SortableContext, useSortable } from "@dnd-kit/sortable";
+import { rectSortingStrategy, SortableContext, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { FileText, GripVertical, ImageIcon, Images, LoaderCircle, Maximize2, Replace, RotateCcw, Trash2 } from "lucide-react";
 import Image from "next/image";
@@ -91,7 +91,7 @@ interface PageEditorProps {
 
 export function PageEditor({ onPreview }: PageEditorProps) {
   const pages = useImageStore((state) => state.editorPages);
-  const swapEditorPages = useImageStore((state) => state.swapEditorPages);
+  const reorderEditorPages = useImageStore((state) => state.reorderEditorPages);
   const removeEditorPage = useImageStore((state) => state.removeEditorPage);
   const replaceEditorPage = useImageStore((state) => state.replaceEditorPage);
   const replaceEditorPageWithPdf = useImageStore((state) => state.replaceEditorPageWithPdf);
@@ -101,7 +101,7 @@ export function PageEditor({ onPreview }: PageEditorProps) {
   const replaceQueue = useRef(new Set<string>());
 
   function handleDragEnd(event: DragEndEvent) {
-    if (event.over) swapEditorPages(String(event.active.id), String(event.over.id));
+    if (event.over) reorderEditorPages(String(event.active.id), String(event.over.id));
   }
 
   async function handleReplace(page: EditorPage, file: File) {
@@ -160,7 +160,7 @@ export function PageEditor({ onPreview }: PageEditorProps) {
 
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-      <SortableContext items={pages.map((page) => page.id)} strategy={rectSwappingStrategy}>
+      <SortableContext items={pages.map((page) => page.id)} strategy={rectSortingStrategy}>
         <div className="soft-scrollbar grid max-h-[610px] grid-cols-2 gap-3 overflow-y-auto pr-1 sm:grid-cols-3 lg:grid-cols-4">
           {pages.map((page, index) => (
             <div key={page.id} className="relative">
@@ -170,7 +170,7 @@ export function PageEditor({ onPreview }: PageEditorProps) {
           ))}
         </div>
       </SortableContext>
-      <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[#8797ad]"><RotateCcw size={13} /> Klik halaman untuk melihat preview. Lepaskan halaman di atas halaman lain untuk menukar posisinya. Ikon gambar digunakan untuk mengganti isi halaman.</div>
+      <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[#8797ad]"><RotateCcw size={13} /> Klik halaman untuk melihat preview. Seret halaman ke posisi lain untuk mengubah urutannya. Ikon gambar digunakan untuk mengganti isi halaman.</div>
     </DndContext>
   );
 }

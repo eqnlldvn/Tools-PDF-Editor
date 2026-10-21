@@ -1,21 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { removeById, swapById } from "@/features/image-to-pdf/utils/pageEditor";
+import { removeById, reorderById } from "@/features/image-to-pdf/utils/pageEditor";
 
 describe("page editor ordering", () => {
-  it("swaps two pages without shifting the pages between them", () => {
+  it("moves a page and shifts the pages between the old and new positions", () => {
     const pages = [{ id: "page-1" }, { id: "page-2" }, { id: "page-3" }, { id: "page-10" }];
 
-    expect(swapById(pages, "page-1", "page-10").map((page) => page.id)).toEqual([
-      "page-10",
+    expect(reorderById(pages, "page-1", "page-10").map((page) => page.id)).toEqual([
       "page-2",
       "page-3",
+      "page-10",
       "page-1",
     ]);
   });
 
   it("returns the original list when a target does not exist", () => {
     const pages = [{ id: "page-1" }, { id: "page-2" }];
-    expect(swapById(pages, "page-1", "missing")).toBe(pages);
+    expect(reorderById(pages, "page-1", "missing")).toBe(pages);
+  });
+
+  it("returns the original list when the page is dropped on itself", () => {
+    const pages = [{ id: "page-1" }, { id: "page-2" }];
+    expect(reorderById(pages, "page-1", "page-1")).toBe(pages);
   });
 
   it("removes a page by id, including the last page", () => {

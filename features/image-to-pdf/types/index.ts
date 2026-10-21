@@ -54,7 +54,7 @@ export interface ImageStore {
   reorderImages: (activeId: string, overId: string) => void;
   enterPageEditor: () => void;
   exitPageEditor: () => void;
-  swapEditorPages: (activeId: string, overId: string) => void;
+  reorderEditorPages: (activeId: string, overId: string) => void;
   removeEditorPage: (id: string) => void;
   replaceEditorPage: (id: string, file: File, metadata: Pick<EditorPage, "name" | "sizeKB" | "width" | "height">) => void;
   replaceEditorPageWithPdf: (id: string, file: File, pageCount: number) => void;

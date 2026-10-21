@@ -2,7 +2,7 @@ import { create } from "zustand";
 import type { EditorPage, ImageItem, ImageStore } from "../types";
 import { DEFAULT_PDF_SETTINGS } from "../types";
 import { isPdfFile } from "../utils/fileValidation";
-import { removeById, swapById } from "../utils/pageEditor";
+import { removeById, reorderById } from "../utils/pageEditor";
 
 function createId(): string {
   return crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -146,10 +146,10 @@ export const useImageStore = create<ImageStore>((set, get) => ({
 
   exitPageEditor: () => set({ isPageEditor: false }),
 
-  swapEditorPages: (activeId, overId) => {
+  reorderEditorPages: (activeId, overId) => {
     if (activeId === overId) return;
     set((state) => {
-      return { editorPages: swapById(state.editorPages, activeId, overId) };
+      return { editorPages: reorderById(state.editorPages, activeId, overId) };
     });
   },
 

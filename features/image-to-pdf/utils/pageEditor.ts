@@ -1,4 +1,4 @@
-export function swapById<T extends { id: string }>(items: T[], activeId: string, overId: string): T[] {
+export function reorderById<T extends { id: string }>(items: T[], activeId: string, overId: string): T[] {
   if (activeId === overId) return items;
 
   const activeIndex = items.findIndex((item) => item.id === activeId);
@@ -6,7 +6,8 @@ export function swapById<T extends { id: string }>(items: T[], activeId: string,
   if (activeIndex === -1 || overIndex === -1) return items;
 
   const nextItems = [...items];
-  [nextItems[activeIndex], nextItems[overIndex]] = [nextItems[overIndex], nextItems[activeIndex]];
+  const [movedItem] = nextItems.splice(activeIndex, 1);
+  nextItems.splice(overIndex, 0, movedItem);
   return nextItems;
 }
 
