@@ -31,7 +31,7 @@ export function usePdfConverter() {
   const convert = useCallback(async () => {
     const pageCount = isPageEditor ? editorPages.length : images.length;
     if (pageCount === 0) {
-      toast.error("Tambahkan setidaknya satu file terlebih dahulu.");
+      toast.error("Tambahkan minimal satu file dulu, ya.");
       return;
     }
 
@@ -39,7 +39,7 @@ export function usePdfConverter() {
       ? editorPages.some((page) => page.isCompressing || (page.kind === "image" && (!page.width || !page.height)))
       : images.some((image) => image.isCompressing || (image.kind === "image" && (!image.width || !image.height)));
     if (hasUnprocessedContent) {
-      toast.error("Tunggu sampai semua gambar selesai diproses.");
+      toast.error("Tunggu sebentar, gambar masih diproses.");
       return;
     }
 
@@ -133,9 +133,9 @@ export function usePdfConverter() {
 
       downloadPdf(buffer, settings.fileName);
       setProgress(100);
-      toast.success("PDF berhasil dibuat dan siap diunduh.");
+      toast.success("Beres! PDF kamu sudah jadi dan sedang diunduh.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Konversi PDF gagal.");
+      toast.error(error instanceof Error ? error.message : "Maaf, PDF belum bisa dibuat. Coba lagi ya.");
     } finally {
       setConverting(false);
     }

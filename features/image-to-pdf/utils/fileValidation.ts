@@ -24,7 +24,7 @@ export function isSupportedImage(file: File): boolean {
 
 export function validateFile(file: File): string | null {
   if (!isPdfFile(file) && !isSupportedImage(file)) {
-    return "Format harus JPEG, PNG, WebP, atau PDF.";
+    return "Format yang didukung: JPEG, PNG, WebP, atau PDF.";
   }
 
   if (file.size > MAX_FILE_SIZE_BYTES) {

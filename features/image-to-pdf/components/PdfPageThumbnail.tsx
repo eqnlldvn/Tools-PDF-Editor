@@ -64,10 +64,10 @@ export function PdfPageThumbnail({ previewUrl, pageIndex, maxWidth = 150, maxHei
   }, [maxHeight, maxWidth, pageIndex, previewUrl]);
 
   return (
-    <div className="relative flex h-full w-full items-center justify-center bg-[#edf2f8]">
+    <div className="relative flex h-full w-full items-center justify-center bg-surface-muted">
       <canvas ref={canvasRef} className={status === "ready" ? "max-h-full max-w-full object-contain" : "hidden"} />
-      {status === "loading" ? <LoaderCircle className="animate-spin text-[#3867ff]" size={21} /> : null}
-      {status === "error" ? <FileText className="text-[#d45c6b]" size={27} /> : null}
+      {status === "loading" ? <LoaderCircle className="animate-spin text-accent" size={21} /> : null}
+      {status === "error" ? <FileText className="text-danger" size={27} /> : null}
     </div>
   );
 }

@@ -16,7 +16,7 @@ workerScope.onmessage = async (event: MessageEvent<PdfWorkerRequest>) => {
   } catch (error) {
     const response: PdfWorkerResponse = {
       type: "error",
-      message: error instanceof Error ? error.message : "Konversi PDF gagal.",
+      message: error instanceof Error ? error.message : "Maaf, PDF belum bisa dibuat. Coba lagi ya.",
     };
     workerScope.postMessage(response);
   }

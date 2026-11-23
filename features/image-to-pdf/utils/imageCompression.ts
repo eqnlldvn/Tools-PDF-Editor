@@ -26,7 +26,7 @@ export function getImageDimensions(file: File): Promise<{ width: number; height:
     };
     image.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error(`Gambar ${file.name} tidak dapat dibaca.`));
+      reject(new Error(`Kami tidak bisa membaca ${file.name}. Coba file lain ya.`));
     };
     image.src = url;
   });
@@ -36,7 +36,7 @@ export function fileToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(new Error(`Gagal membaca ${file.name}.`));
+    reader.onerror = () => reject(new Error(`Ada masalah saat membaca ${file.name}.`));
     reader.readAsDataURL(file);
   });
 }

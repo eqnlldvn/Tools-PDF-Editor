@@ -74,13 +74,13 @@ export function useImageUpload() {
             });
           } catch (error) {
             removeImage(id);
-            toast.error(error instanceof Error ? error.message : `Gagal memproses ${file.name}.`);
+            toast.error(error instanceof Error ? error.message : `Ada masalah saat memproses ${file.name}.`);
           }
         }),
       );
 
       setIsUploading(false);
-      toast.success(`${filesToAdd.length} gambar siap dikonversi.`);
+      toast.success(`${filesToAdd.length} file siap dibuat jadi PDF.`);
     },
     [addImages, currentImages, imageQuality, removeImage, updateImage],
   );

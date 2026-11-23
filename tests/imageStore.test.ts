@@ -2,10 +2,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useImageStore } from "@/features/image-to-pdf/store/useImageStore";
 import type { EditorPage } from "@/features/image-to-pdf/types";
 
-const createObjectUrlDescriptor = Object.getOwnPropertyDescriptor(URL, "createObjectURL");
-const revokeObjectUrlDescriptor = Object.getOwnPropertyDescriptor(URL, "revokeObjectURL");
+const createObjectUrlDescriptor = Object.getOwnPropertyDescriptor(
+  URL,
+  "createObjectURL",
+);
+const revokeObjectUrlDescriptor = Object.getOwnPropertyDescriptor(
+  URL,
+  "revokeObjectURL",
+);
 
-function restoreUrlMethod(name: "createObjectURL" | "revokeObjectURL", descriptor: PropertyDescriptor | undefined) {
+function restoreUrlMethod(
+  name: "createObjectURL" | "revokeObjectURL",
+  descriptor: PropertyDescriptor | undefined,
+) {
   if (descriptor) {
     Object.defineProperty(URL, name, descriptor);
   } else {
@@ -27,7 +36,11 @@ describe("page editor PDF replacement", () => {
   });
 
   afterEach(() => {
-    useImageStore.setState({ images: [], editorPages: [], isPageEditor: false });
+    useImageStore.setState({
+      images: [],
+      editorPages: [],
+      isPageEditor: false,
+    });
     restoreUrlMethod("createObjectURL", createObjectUrlDescriptor);
     restoreUrlMethod("revokeObjectURL", revokeObjectUrlDescriptor);
   });
@@ -49,7 +62,9 @@ describe("page editor PDF replacement", () => {
       originalPage,
       { ...originalPage, id: "page-3", name: "last.jpg" },
     ];
-    const replacement = new File(["pdf"], "replacement.pdf", { type: "application/pdf" });
+    const replacement = new File(["pdf"], "replacement.pdf", {
+      type: "application/pdf",
+    });
 
     useImageStore.setState({ editorPages: pagesBefore });
     useImageStore.getState().replaceEditorPageWithPdf("page-2", replacement, 2);
@@ -65,13 +80,23 @@ describe("page editor PDF replacement", () => {
 
     const replacementPages = pagesAfter.slice(1, 3);
     expect(replacementPages.every((page) => page.kind === "pdf")).toBe(true);
-    expect(replacementPages.map((page) => page.sourcePageIndex)).toEqual([0, 1]);
+    expect(replacementPages.map((page) => page.sourcePageIndex)).toEqual([
+      0, 1,
+    ]);
     expect(new Set(replacementPages.map((page) => page.sourceId)).size).toBe(1);
-    expect(replacementPages.every((page) => page.originalSourceId === "source-original")).toBe(true);
-    expect(new Set(replacementPages.map((page) => page.previewUrl)).size).toBe(2);
+    expect(
+      replacementPages.every(
+        (page) => page.originalSourceId === "source-original",
+      ),
+    ).toBe(true);
+    expect(new Set(replacementPages.map((page) => page.previewUrl)).size).toBe(
+      2,
+    );
 
     useImageStore.getState().removeEditorPage(replacementPages[0].id);
-    expect(vi.mocked(URL.revokeObjectURL)).toHaveBeenCalledWith(replacementPages[0].previewUrl);
+    expect(vi.mocked(URL.revokeObjectURL)).toHaveBeenCalledWith(
+      replacementPages[0].previewUrl,
+    );
     expect(useImageStore.getState().editorPages).toHaveLength(3);
   });
 });

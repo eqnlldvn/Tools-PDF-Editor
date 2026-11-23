@@ -70,7 +70,7 @@ export async function createPdfBuffer(
   pdfSources: PdfSourceInput[] = [],
 ): Promise<ArrayBuffer> {
   if (items.length === 0) {
-    throw new Error("Tidak ada file untuk dikonversi.");
+    throw new Error("Belum ada file untuk dibuat jadi PDF.");
   }
 
   const output = await PDFDocument.create();

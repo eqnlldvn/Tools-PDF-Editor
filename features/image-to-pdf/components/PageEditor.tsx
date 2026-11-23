@@ -22,10 +22,10 @@ function SortableEditorPage({ page, index, onPreview, onReplace, onDelete }: { p
     <article
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`group relative overflow-hidden rounded-2xl border bg-white/85 p-2 shadow-[0_7px_20px_rgba(54,78,113,0.06)] ${isDragging ? "z-10 border-[#7e9aff] shadow-[0_18px_35px_rgba(56,103,255,0.2)]" : "border-white"}`}
+      className={`group relative overflow-hidden rounded-2xl border bg-surface/85 p-2 shadow-[0_7px_20px_rgba(54,78,113,0.06)] ${isDragging ? "z-10 border-accent shadow-[0_18px_35px_rgba(56,103,255,0.2)]" : "border-line"}`}
     >
       <div
-        className="group/preview relative aspect-[3/4] cursor-zoom-in overflow-hidden rounded-xl bg-[#edf2f8]"
+        className="group/preview relative aspect-[3/4] cursor-zoom-in overflow-hidden rounded-xl bg-surface-muted"
         role="button"
         tabIndex={0}
         aria-label={`Lihat preview halaman ${index + 1}`}
@@ -47,7 +47,7 @@ function SortableEditorPage({ page, index, onPreview, onReplace, onDelete }: { p
         <button
           type="button"
           aria-label={`Geser halaman ${index + 1}`}
-          className="absolute right-2 top-2 rounded-lg bg-white/90 p-1.5 text-[#526582] shadow-sm touch-none cursor-grab active:cursor-grabbing"
+          className="absolute right-2 top-2 rounded-lg bg-surface/90 p-1.5 text-ink-muted shadow-sm touch-none cursor-grab active:cursor-grabbing"
           onClick={(event) => event.stopPropagation()}
           {...attributes}
           {...listeners}
@@ -57,16 +57,16 @@ function SortableEditorPage({ page, index, onPreview, onReplace, onDelete }: { p
       </div>
       <div className="flex items-center gap-2 px-1 pb-1 pt-2">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[11px] font-bold text-[#263853]" title={page.name}>{page.name}</p>
-          <p className="mt-0.5 flex items-center gap-1 text-[10px] text-[#8493a8]">
+          <p className="truncate text-[11px] font-bold text-ink-strong" title={page.name}>{page.name}</p>
+          <p className="mt-0.5 flex items-center gap-1 text-[10px] text-ink-muted">
             {page.kind === "pdf" ? <FileText size={11} /> : <ImageIcon size={11} />}
             {page.kind === "pdf" ? "Halaman PDF" : "Gambar"}
           </p>
         </div>
-        <label htmlFor={inputId} className="cursor-pointer rounded-lg p-1.5 text-[#3867ff] transition hover:bg-[#eaf0ff]" title="Ganti dengan gambar atau PDF">
+        <label htmlFor={inputId} className="cursor-pointer rounded-lg p-1.5 text-accent-ink transition hover:bg-accent-soft" title="Ganti dengan gambar atau PDF">
           <Replace size={16} />
         </label>
-        <button type="button" onClick={() => onDelete(page)} aria-label={`Hapus halaman ${index + 1}`} className="rounded-lg p-1.5 text-[#d85f6c] transition hover:bg-[#fff0f1]" title="Hapus halaman">
+        <button type="button" onClick={() => onDelete(page)} aria-label={`Hapus halaman ${index + 1}`} className="rounded-lg p-1.5 text-danger transition hover:bg-danger-soft" title="Hapus halaman">
           <Trash2 size={16} />
         </button>
         <input
@@ -107,7 +107,7 @@ export function PageEditor({ onPreview }: PageEditorProps) {
   async function handleReplace(page: EditorPage, file: File) {
     const validationError = validateFile(file);
     if (validationError) {
-      toast.error("Pilih file gambar JPEG, PNG, WebP, atau PDF.");
+      toast.error("File ini belum didukung. Pilih JPEG, PNG, WebP, atau PDF.");
       return;
     }
     if (replaceQueue.current.has(page.id)) return;
@@ -119,7 +119,7 @@ export function PageEditor({ onPreview }: PageEditorProps) {
       if (isPdfFile(file)) {
         const document = await PDFDocument.load(await file.arrayBuffer());
         const pageCount = document.getPageCount();
-        if (pageCount === 0) throw new Error("PDF tidak memiliki halaman.");
+        if (pageCount === 0) throw new Error("PDF ini tidak punya halaman.");
 
         replaceEditorPageWithPdf(page.id, file, pageCount);
         toast.success(`Halaman ${pageNumber} diganti dengan ${pageCount} halaman PDF.`);
@@ -135,7 +135,7 @@ export function PageEditor({ onPreview }: PageEditorProps) {
       });
       toast.success(`Halaman ${pageNumber} diganti dengan gambar.`);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Gambar tidak dapat diproses.");
+      toast.error(error instanceof Error ? error.message : "Gambar ini belum bisa diproses.");
     } finally {
       replaceQueue.current.delete(page.id);
       setReplacingId(null);
@@ -150,10 +150,10 @@ export function PageEditor({ onPreview }: PageEditorProps) {
 
   if (pages.length === 0) {
     return (
-      <div className="flex min-h-[250px] flex-col items-center justify-center rounded-[24px] border border-dashed border-[#d6e0ed] bg-white/40 px-6 text-center">
-        <Images className="mb-3 text-[#8191a9]" size={27} />
-        <p className="text-sm font-bold text-[#526582]">Belum ada halaman</p>
-        <p className="mt-1 max-w-xs text-xs leading-5 text-[#8a99ad]">Upload gambar atau PDF untuk mulai mengedit susunan halaman.</p>
+      <div className="flex min-h-[250px] flex-col items-center justify-center rounded-[24px] border border-dashed border-line-strong bg-surface/40 px-6 text-center">
+        <Images className="mb-3 text-ink-faint" size={27} />
+        <p className="text-sm font-bold text-ink-muted">Belum ada halaman</p>
+        <p className="mt-1 max-w-xs text-xs leading-5 text-ink-muted">Tambahkan gambar atau PDF untuk mulai mengatur halamanmu.</p>
       </div>
     );
   }
@@ -170,7 +170,7 @@ export function PageEditor({ onPreview }: PageEditorProps) {
           ))}
         </div>
       </SortableContext>
-      <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[#8797ad]"><RotateCcw size={13} /> Klik halaman untuk melihat preview. Seret halaman ke posisi lain untuk mengubah urutannya. Ikon gambar digunakan untuk mengganti isi halaman.</div>
+      <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-ink-muted"><RotateCcw size={13} /> Klik halaman untuk melihat preview. Seret halaman ke posisi lain untuk mengubah urutannya. Ikon gambar digunakan untuk mengganti isi halaman.</div>
     </DndContext>
   );
 }
