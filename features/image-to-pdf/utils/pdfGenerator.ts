@@ -3,6 +3,8 @@ import { jsPDF } from "jspdf";
 import type { PdfDocumentInput, PdfImageInput, PdfSettings, PdfSourceInput } from "../types";
 import { calculateImagePlacement, getPageDimensions, imageFormatFromMime } from "./pdfUtils";
 
+const MM_TO_POINTS = 72 / 25.4;
+
 function normalizedSettings(settings: PdfSettings): PdfSettings {
   return { ...settings, pageSize: "a4" };
 }
@@ -45,12 +47,14 @@ async function appendPdfPage(
   const sourceWidth = sourcePage.getWidth();
   const sourceHeight = sourcePage.getHeight();
   const page = getPageDimensions(settings, sourceWidth, sourceHeight);
-  const targetPage = output.addPage([page.width, page.height]);
+  const pageWidth = page.width * MM_TO_POINTS;
+  const pageHeight = page.height * MM_TO_POINTS;
+  const targetPage = output.addPage([pageWidth, pageHeight]);
   const embeddedPage = await output.embedPage(sourcePage);
   const placement = calculateImagePlacement(
-    page.width,
-    page.height,
-    settings.marginMm,
+    pageWidth,
+    pageHeight,
+    settings.marginMm * MM_TO_POINTS,
     sourceWidth,
     sourceHeight,
   );

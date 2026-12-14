@@ -15,8 +15,13 @@ import { ProgressOverlay } from "./ProgressOverlay";
 export function ImageToPdfApp() {
   const [previewImage, setPreviewImage] = useState<PreviewTarget | null>(null);
   const images = useImageStore((state) => state.images);
+  const editorPages = useImageStore((state) => state.editorPages);
   const isPageEditor = useImageStore((state) => state.isPageEditor);
   const enterPageEditor = useImageStore((state) => state.enterPageEditor);
+  const previewItems = isPageEditor ? editorPages : images;
+  const previewIndex = previewItems.findIndex((item) => item.id === previewImage?.id);
+  const hasPrevious = previewIndex > 0;
+  const hasNext = previewIndex >= 0 && previewIndex < previewItems.length - 1;
   const exitPageEditor = useImageStore((state) => state.exitPageEditor);
 
   return (
@@ -50,7 +55,7 @@ export function ImageToPdfApp() {
       </div>
       <Toaster position="top-right" toastOptions={{ duration: 3500, style: { borderRadius: "14px", background: "#1e3151", color: "#fff", fontSize: "13px", fontWeight: 600 } }} />
       <ProgressOverlay />
-      {previewImage ? <PreviewModal image={previewImage} onClose={() => setPreviewImage(null)} /> : null}
+      {previewImage ? <PreviewModal image={previewImage} onClose={() => setPreviewImage(null)} onPrevious={hasPrevious ? () => setPreviewImage(previewItems[previewIndex - 1]) : undefined} onNext={hasNext ? () => setPreviewImage(previewItems[previewIndex + 1]) : undefined} /> : null}
     </main>
   );
 }
